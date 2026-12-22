@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <style>
+        body {
+            margin: 0px;
+            padding: 0px;
+            background-color: rgb(238, 251, 238);
+        }
+        table {
+            table-layout: fixed;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <nav class="d-flex justify-content-between align-items-center" style="padding: 15px; height: 100px; background-color: black;">
+        <h2 style="color: aliceblue;">Product Management System</h2>
+    </nav>
+    <div class="container mt-2 mb-3 border border-2">
+        <form id="fform">
+            <h1>Add Product</h1>
+            <div class="mb-3">
+                <label for="pname" class="fs-4">Product Name</label>
+                <input type="text" id="pname" class="form-control" placeholder="Enter Product Name" required>
+            </div>
+            <div class="mb-3">
+                <label for="category" class="fs-4">Category</label>
+                <input type="text" id="category" class="form-control" placeholder="Enter Category" required>
+            </div>
+            <div class="mb-3">
+                <label for="price" class="fs-4">Price</label>
+                <input type="number" id="price" class="form-control" placeholder="Enter Price" min="0" step="0.01" required>
+            </div>
+            <div class="mb-3">
+                <label for="quantity" class="fs-4">Quantity</label>
+                <input type="number" id="quantity" class="form-control" placeholder="Enter Quantity" min="0" required>
+            </div>
+            <div class="mb-3">
+                <label for="description" class="fs-4">Description</label>
+                <input type="text" id="description" class="form-control" placeholder="Enter Description" required>
+            </div>
+            <button type="submit" class="mb-3 btn btn-outline-danger" id="submitbtn">Submit</button>
+            <button type="button" class="mb-3 btn btn-outline-success" onclick="resetfor()">Reset</button>
+        </form>
+    </div>
+    <div class="container">
+        <div class="d-flex justify-content-between mb-3">
+            <h3 id="totalProduct" class="text-danger"></h3>
+            <h3 id="totalStock" class="text-success"></h3>
+        </div>
+        <table class="table table-striped table-hover table-bordered text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Product Id</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Description</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tabBody" class="table-success"></tbody>
+        </table>
+    </div>
+</body>
+<script>
+    let data = JSON.parse(localStorage.getItem("products")) || [];
+    let flag = true
+    let indu = null
+    document.getElementById("fform").addEventListener("submit", function (e) {
+        e.preventDefault()
+        let pname = document.getElementById("pname").value
+        let category = document.getElementById("category").value
+        let price = document.getElementById("price").value
+        let quantity = document.getElementById("quantity").value
+        let description = document.getElementById("description").value
+        const ob = {
+            pname: pname,
+            category: category,
+            price: Number(price),
+            quantity: Number(quantity),
+            description: description
+        };
+        if (flag == true) {
+            data.push(ob)
+        }
+        else {
+            data[indu] = ob
+            flag = true
+            indu = null
+        }
+        save();
+        display1()
+        resetfor()
+    });
+    function display1() {
+        let table1 = document.getElementById("tabBody")
+        table1.innerHTML = ""
+        let stock = 0
+        data.forEach((item, index) => {
+            stock = stock + item.quantity;
+            table1.innerHTML += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.pname}</td>
+                    <td>${item.category}</td>
+                    <td>₹${item.price}</td>
+                    <td>${item.quantity}</td>
+                    <td>${item.description}</td>
+                    <td>
+                        <button onclick="delete1(${index})" class="btn btn-outline-light">
+                            <i class="fa-solid fa-trash" style="color: red;"></i>
+                        </button>
+                        <button onclick="update(${index})" class="btn btn-outline-light">
+                            <i class="fa-solid fa-pen-to-square" style="color: black;"></i>
+                        </button>
+                    </td>
+                </tr>
+            `
+        })
+        document.getElementById("totalProduct").innerHTML = `Total Products: ${data.length}`
+        document.getElementById("totalStock").innerHTML = `Total Stock: ${stock}`
+    }
+    function save() {
+        localStorage.setItem("products", JSON.stringify(data))
+    }
+    function update(index) {
+        flag = false
+        const current = data[index]
+        document.getElementById("pname").value = current.pname
+        document.getElementById("category").value = current.category
+        document.getElementById("price").value = current.price
+        document.getElementById("quantity").value = current.quantity
+        document.getElementById("description").value = current.description
+        indu = index;
+        document.getElementById("submitbtn").innerHTML = "Update"
+    }
+    function delete1(index) {
+        data.splice(index, 1)
+        if (flag == false) {
+            resetfor()
+        }
+        save();
+        display1();
+    }
+    function resetfor() {
+        document.getElementById("fform").reset()
+        flag = true
+        indu = null
+        document.getElementById("submitbtn").innerHTML = "Submit"
+    }
+    display1();
+</script>
+</html>
+```
